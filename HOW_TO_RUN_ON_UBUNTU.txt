@@ -1,0 +1,115 @@
+NEXUS TRACE: HOW TO RUN ON UBUNTU 24.04 DESKTOP
+================================================
+
+You need: Ubuntu 24.04 with a normal desktop login (not SSH), and internet
+for the first setup only.
+
+
+STEP 1. COPY THE ZIP OFF THE USB
+--------------------------------
+Do not run the project from the USB. USB drives (FAT32/exFAT) break the
+virtual environment. Copy nexus_trace.zip to your Home folder first.
+
+Open a terminal (Ctrl + Alt + T) and run:
+
+    cd ~
+    cp /media/$USER/*/nexus_trace.zip ~/
+
+If that finds nothing, just drag and drop the zip into your Home folder
+using the file manager.
+
+
+STEP 2. UNZIP
+-------------
+    sudo apt install -y unzip
+    unzip nexus_trace.zip
+    cd nexus_trace
+
+
+STEP 3. SETUP (ONE TIME ONLY)
+-----------------------------
+    bash scripts/setup_ubuntu.sh
+
+This installs the system packages, creates 
+a .venv folder, and installs
+PySide6, psutil and watchdog. It asks for your password once (sudo).
+Wait until it prints: Done.
+
+
+STEP 4. RUN THE APP
+-------------------
+    source .venv/bin/activate
+    python main.py
+
+The NEXUS TRACE window opens. The terminal also prints startup checks:
+[ OK ] is good, [FAIL] tells you what is missing.
+
+Next time you only need:
+
+    cd ~/nexus_trace
+    source .venv/bin/activate
+    python main.py
+
+
+STEP 5. RUN THE TESTS (OPTIONAL)
+--------------------------------
+    source .venv/bin/activate
+    pytest
+
+Expected: 12 passed.
+
+
+HOW TO USE IT
+-------------
+1. Dashboard tab: shows live CPU and RAM. Click "Add folder..." and pick a
+   folder to watch (for example Downloads). If you have no Documents
+   folder, the default watch folder does nothing until you add one.
+2. Make activity to see events: create, edit, rename and delete files in
+   the watched folder, and open a program like gedit or the calculator.
+3. Timeline tab: filter by type, search text, or tick From / To for a date
+   range. Double click a row for full details.
+4. Alerts tab: double click an alert to see what triggered it.
+5. To trigger alerts for your demo:
+   - Mass deletion: put 15 files in the watched folder, select all, delete.
+   - New process then file change: open a program, then immediately create
+     a file in the watched folder.
+   - High CPU: run   yes > /dev/null   in another terminal for 30 seconds,
+     (stop it with Ctrl + C). Run it on every core if CPU stays below 90 percent.
+
+Close the window to stop the app. Data is saved in data/nexus_trace.db.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+Error: "Could not load the Qt platform plugin xcb"
+    sudo apt install -y libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0
+    then run python main.py again.
+
+Error: "Permission denied" on setup_ubuntu.sh
+    Always start it with bash:   bash scripts/setup_ubuntu.sh
+
+Error: "externally-managed-environment" when using pip
+    Do not use plain pip. Use the setup script, or activate the venv first:
+    source .venv/bin/activate
+
+Error: "No module named PySide6" or similar
+    You forgot to activate the venv. Run:   source .venv/bin/activate
+
+Error: the setup script says python3 -m venv failed
+    sudo apt install -y python3-venv python3-pip
+
+No file events appear
+    The watched folder is empty of changes, or it was not added. Check the
+    folder list on the Dashboard tab. Very large folders can hit the
+    inotify limit. Check it with:
+        cat /proc/sys/fs/inotify/max_user_watches
+    Raise it if it is low:
+        echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+        sudo sysctl -p
+
+Window does not open over SSH or on a server
+    The app needs a desktop session. Run it on Ubuntu Desktop or a VM with
+    a desktop.
+
+Run as a normal user, not with sudo. The project is designed around
+least privilege and the startup check will show [FAIL] if you run as root.
