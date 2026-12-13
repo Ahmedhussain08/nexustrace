@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=NEXUS TRACE
+GenericName=System Activity Monitor
+Comment=Linux activity monitoring and security event investigation
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=System;Monitor;Security;
+Keywords=monitor;security;processes;files;network;
+StartupNotify=true

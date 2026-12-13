@@ -1,0 +1,11 @@
+[Unit]
+Description=NEXUS TRACE headless monitor
+After=default.target
+
+[Service]
+ExecStart=@PYTHON@ -m nexus_trace monitor
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

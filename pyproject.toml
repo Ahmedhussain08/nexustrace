@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-trace"
+dynamic = ["version"]
+description = "Real-time Linux system activity monitoring and security event investigation tool"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["linux", "monitoring", "security", "inotify", "psutil", "operating-systems"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+  "Environment :: X11 Applications :: Qt",
+  "Topic :: System :: Monitoring",
+  "Topic :: Security",
+]
+dependencies = ["PySide6>=6.6", "psutil>=5.9", "watchdog>=4.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+nexus-trace = "nexus_trace.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "nexus_trace.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["nexus_trace*"]
+
+[tool.setuptools.package-data]
+nexus_trace = ["resources/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
